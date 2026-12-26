@@ -22,7 +22,7 @@ const AuthPage = () => {
     try {
       if (isCreatingAccount) {
         await createUser({ name: name.trim(), email: email.trim(), preferences: {} }, password)
-        setNotice(`We sent a verification link to ${email.trim()}. Open it, then return here to sign in.`)
+        setNotice(`We sent a verification link to ${email.trim()}. Please check your Inbox and Spam/Junk folder, click the link, then sign in.`)
       } else {
         await signIn(email.trim(), password)
       }

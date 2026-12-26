@@ -6,10 +6,12 @@
 import { create } from 'zustand';
 import {
   createUserWithEmailAndPassword,
+  reload,
   sendEmailVerification,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
+  type User as FirebaseAuthUser,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/db';
@@ -22,6 +24,19 @@ const verificationActionSettings = () => ({
   url: `${window.location.origin}/?emailVerified=1`,
   handleCodeInApp: false,
 });
+
+async function sendVerificationSafely(firebaseUser: FirebaseAuthUser): Promise<void> {
+  try {
+    await sendEmailVerification(firebaseUser, verificationActionSettings());
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : '';
+    if (code === 'auth/unauthorized-continue-uri' || code === 'auth/invalid-continue-uri') {
+      await sendEmailVerification(firebaseUser);
+      return;
+    }
+    throw err;
+  }
+}
 
 export interface UserState {
   // State
@@ -115,7 +130,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     try {
       const credential = await createUserWithEmailAndPassword(firebaseAuth, userData.email, password);
       await updateProfile(credential.user, { displayName: userData.name });
-      await sendEmailVerification(credential.user, verificationActionSettings());
+      await sendVerificationSafely(credential.user);
       get().resetAuthState();
     } catch (error) {
       const errorCode = typeof error === 'object' && error !== null && 'code' in error
@@ -136,9 +151,18 @@ export const useUserStore = create<UserState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const credential = await signInWithEmailAndPassword(firebaseAuth, email, password);
+      await reload(credential.user).catch(() => undefined);
       if (!credential.user.emailVerified) {
-        await sendEmailVerification(credential.user, verificationActionSettings());
-        throw new Error('Verify your email using the link we sent. We sent you a fresh link.');
+        try {
+          await sendVerificationSafely(credential.user);
+          throw new Error('Email not verified yet. We sent a fresh link — check your Inbox and Spam/Junk folder.');
+        } catch (verifyErr: unknown) {
+          const vCode = typeof verifyErr === 'object' && verifyErr !== null && 'code' in verifyErr ? String(verifyErr.code) : '';
+          if (vCode === 'auth/too-many-requests') {
+            throw new Error('A verification email was already sent recently. Please check your Inbox and Spam/Junk folder.');
+          }
+          throw verifyErr;
+        }
       }
       await get().loadUser();
     } catch (error) {
