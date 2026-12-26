@@ -4,6 +4,7 @@
   "description": "A modern, futuristic habit tracker with AI integration for intelligent habit suggestions and analytics",
   "type": "module",
   "scripts": {
+    "start": "node server/gemini-proxy/index.cjs",
     "start-proxy": "node server/gemini-proxy/index.cjs",
     "dev:ai": "concurrently -k \"npm run start-proxy\" \"npm run dev\"",
     "dev": "vite",
