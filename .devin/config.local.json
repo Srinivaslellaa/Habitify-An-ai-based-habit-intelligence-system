@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(mkdir)",
+      "Exec(New-Item)",
+      "Exec(npm install)",
+      "Exec(npm run)",
+      "Exec(taskkill)",
+      "Exec(cp)"
+    ]
+  }
+}
