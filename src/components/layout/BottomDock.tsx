@@ -1,6 +1,6 @@
 /**
  * BottomDock Component
- * True macOS / iPadOS-style floating Dock with dynamic width/height spring magnification
+ * MacBook-style floating Dock with smooth cursor-proximity magnification and vertical lift
  */
 
 import { useRef, useState } from 'react';
@@ -31,15 +31,18 @@ const DockIcon = ({ item, isActive, mouseX, onSelect }: DockIconProps) => {
   const Icon = item.icon;
 
   const distance = useTransform(mouseX, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { left: 0, width: 0 };
-    return val - bounds.left - bounds.width / 2;
+    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
+    return val - bounds.x - bounds.width / 2;
   });
 
-  const sizeSync = useTransform(distance, [-140, 0, 140], [44, 70, 44]);
-  const size = useSpring(sizeSync, { mass: 0.1, stiffness: 180, damping: 14 });
+  const widthSync = useTransform(distance, [-100, 0, 100], [44, 78, 44]);
+  const width = useSpring(widthSync, { mass: 0.1, stiffness: 200, damping: 14 });
 
-  const iconSync = useTransform(distance, [-140, 0, 140], [20, 32, 20]);
-  const iconSize = useSpring(iconSync, { mass: 0.1, stiffness: 180, damping: 14 });
+  const iconSync = useTransform(distance, [-100, 0, 100], [20, 38, 20]);
+  const iconSize = useSpring(iconSync, { mass: 0.1, stiffness: 200, damping: 14 });
+
+  const liftSync = useTransform(distance, [-100, 0, 100], [0, -10, 0]);
+  const y = useSpring(liftSync, { mass: 0.1, stiffness: 200, damping: 14 });
 
   return (
     <div className="relative flex flex-col items-center">
@@ -47,10 +50,10 @@ const DockIcon = ({ item, isActive, mouseX, onSelect }: DockIconProps) => {
         {hovered && (
           <motion.span
             initial={{ opacity: 0, y: 6, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: -6, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.9 }}
-            transition={{ duration: 0.14 }}
-            className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg border border-slate-200/80 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-800/95"
+            transition={{ duration: 0.12 }}
+            className="pointer-events-none absolute -top-11 whitespace-nowrap rounded-lg border border-slate-200/80 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-800/95"
           >
             {item.label}
           </motion.span>
@@ -64,13 +67,13 @@ const DockIcon = ({ item, isActive, mouseX, onSelect }: DockIconProps) => {
         onClick={onSelect}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        style={{ width: size, height: size }}
+        style={{ width, height: width, y }}
         whileTap={{ scale: 0.9 }}
         className={clsx(
           'relative flex items-center justify-center rounded-2xl border transition-colors',
           isActive
-            ? 'border-cyan-400/50 bg-gradient-to-br from-cyan-500/25 to-violet-500/25 text-cyan-600 shadow-lg shadow-cyan-500/20 dark:text-cyan-300'
-            : 'border-slate-200/70 bg-white/80 text-slate-600 hover:border-cyan-400/40 hover:text-slate-900 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:text-white'
+            ? 'border-cyan-400/60 bg-gradient-to-br from-cyan-500/30 to-violet-500/30 text-cyan-600 shadow-lg shadow-cyan-500/25 dark:text-cyan-300'
+            : 'border-slate-200/80 bg-white/85 text-slate-600 hover:border-cyan-400/50 hover:text-slate-900 hover:shadow-lg hover:shadow-cyan-500/15 dark:border-white/10 dark:bg-slate-800/85 dark:text-slate-300 dark:hover:text-white'
         )}
       >
         <motion.span
@@ -81,7 +84,6 @@ const DockIcon = ({ item, isActive, mouseX, onSelect }: DockIconProps) => {
         </motion.span>
       </motion.button>
 
-      {/* macOS/iPadOS active indicator dot */}
       <span
         className={clsx(
           'mt-1 h-1 w-1 rounded-full transition-opacity duration-200',
@@ -103,7 +105,7 @@ const BottomDock = () => {
       onMouseMove={(e) => mouseX.set(e.clientX)}
       onMouseLeave={() => mouseX.set(Infinity)}
       style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))' }}
-      className="fixed bottom-3 left-1/2 z-40 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-2 rounded-3xl border border-slate-200/80 bg-white/75 px-3 pt-2.5 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/75 dark:shadow-black/40 sm:gap-3 sm:px-4"
+      className="fixed bottom-3 left-1/2 z-40 flex h-[70px] max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-2.5 overflow-visible rounded-3xl border border-slate-200/80 bg-white/75 px-3.5 pt-2 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/75 dark:shadow-black/40 sm:gap-3.5 sm:px-4"
     >
       {DOCK_ITEMS.map((item) => (
         <DockIcon
