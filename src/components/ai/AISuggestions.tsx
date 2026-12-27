@@ -10,6 +10,7 @@ import { clsx } from 'clsx';
 import Card from '../common/Card';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
+import OrbitLoader from '../common/OrbitLoader';
 import { useAISuggestions, useAIAvailability } from '../../hooks/useAI';
 import type { AISuggestion } from '../../types/ai';
 
@@ -42,8 +43,8 @@ const AISuggestions = ({ onAdoptSuggestion }: AISuggestionsProps) => {
   if (checkingAvailability) {
     return (
       <Card variant="default" padding="md">
-        <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500" />
+        <div className="flex items-center justify-center py-6">
+          <OrbitLoader size="sm" label="Connecting to Gemini..." />
         </div>
       </Card>
     );

@@ -17,6 +17,7 @@ import Sidebar from './components/layout/Sidebar'
 import AnimatedBackdrop from './components/layout/AnimatedBackdrop'
 import BottomDock from './components/layout/BottomDock'
 import CommandPalette from './components/common/CommandPalette'
+import OrbitLoader from './components/common/OrbitLoader'
 import AuthPage from './pages/Auth'
 import EmailAction from './pages/EmailAction'
 import { Dashboard, Habits, Analytics, Settings, AI, Tasks } from './pages'
@@ -105,7 +106,11 @@ function App() {
   if (window.location.pathname === '/auth/action') return <EmailAction />
 
   if (authLoading) {
-    return <main className="grid min-h-screen place-items-center text-slate-600 dark:bg-slate-900 dark:text-slate-300">Loading Habitify...</main>
+    return (
+      <main className="grid min-h-[100dvh] place-items-center bg-slate-50 dark:bg-slate-950">
+        <OrbitLoader label="Syncing your habits..." />
+      </main>
+    )
   }
 
   if (!isAuthenticated) return <AuthPage />
