@@ -58,7 +58,7 @@ const DashboardPage = () => {
         <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative mb-7 overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70 sm:p-8"
+          className="relative mb-7 overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-xl shadow-slate-900/5 dark:border-white/10 dark:bg-slate-900/85 sm:p-8"
         >
           <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-cyan-500/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl" />
@@ -121,18 +121,18 @@ const DashboardPage = () => {
           transition={{ delay: 0.08 }}
           className="mb-7 grid grid-cols-2 gap-4 sm:grid-cols-4"
         >
-          <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-4 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/70">
+          <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 dark:border-white/10 dark:bg-slate-900/85">
             <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Completed Today</dt>
             <dd className="mt-1.5 flex items-center gap-2 text-2xl font-bold text-slate-950 dark:text-white">
               <Check className="h-5 w-5 text-emerald-500" />
               {completedToday}<span className="text-sm font-normal text-slate-500">/ {activeHabits}</span>
             </dd>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-4 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/70">
+          <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 dark:border-white/10 dark:bg-slate-900/85">
             <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Active Habits</dt>
             <dd className="mt-1.5 text-2xl font-bold text-slate-950 dark:text-white">{activeHabits}</dd>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-4 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/70">
+          <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 dark:border-white/10 dark:bg-slate-900/85">
             <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Best Streak</dt>
             <dd className="mt-1.5 flex items-center gap-2 text-2xl font-bold text-slate-950 dark:text-white">
               <Flame className="h-5 w-5 text-orange-500" />
@@ -142,7 +142,7 @@ const DashboardPage = () => {
           <button
             type="button"
             onClick={() => navigate('/ai')}
-            className="group rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-500/10 to-cyan-500/10 p-4 text-left backdrop-blur-md transition-all hover:border-violet-400/60"
+            className="group rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-500/10 to-cyan-500/10 p-4 text-left transition-all hover:border-violet-400/60"
           >
             <dt className="flex items-center justify-between text-xs font-semibold text-violet-600 dark:text-violet-300">
               <span className="flex items-center gap-1.5">
@@ -181,7 +181,7 @@ const DashboardPage = () => {
             </div>
 
             {habits.length === 0 ? (
-              <div className="flex flex-col items-start rounded-2xl border border-slate-200/80 bg-white/70 p-8 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <div className="flex flex-col items-start rounded-2xl border border-slate-200/80 bg-white/90 p-8 dark:border-white/10 dark:bg-slate-900/85 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <div>
                   <p className="text-lg font-medium text-slate-900 dark:text-white">Start with one small habit.</p>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Add it here, then check it off as you go.</p>

@@ -52,25 +52,14 @@ const HabitCard = ({ habit, onClick, onEdit, onRemove, showActions = true, compa
   const handleToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('=== Habit Toggle Started ===');
-    console.log('Habit ID:', habit.id);
-    console.log('Habit Name:', habit.name);
-    console.log('Current isCompleted:', isCompleted);
-    
     try {
       const result = await toggleCompletion();
-      console.log('Toggle result:', result);
       if (!result.success) {
-        console.error('Toggle failed:', result.error);
-        alert(`Failed to toggle habit: ${result.error}`);
-      } else {
-        console.log('Toggle successful!');
+        toast.error(`Failed to toggle habit: ${result.error}`);
       }
     } catch (error) {
-      console.error('Toggle error:', error);
-      alert(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      toast.error(error instanceof Error ? error.message : 'Could not update habit');
     }
-    console.log('=== Habit Toggle Ended ===');
   };
 
   const getDifficultyColor = (difficulty: string) => {

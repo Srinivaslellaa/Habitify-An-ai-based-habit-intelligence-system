@@ -55,25 +55,51 @@ const AnimatedBackdrop = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // Soft blurry orbs don't need full resolution: render at 40% and let CSS upscale (~6x fewer pixels)
+    const RENDER_SCALE = 0.4;
+    const FRAME_MS = 1000 / 30;
     let animId = 0;
+    let lastFrame = 0;
+
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = Math.max(1, Math.round(window.innerWidth * RENDER_SCALE));
+      canvas.height = Math.max(1, Math.round(window.innerHeight * RENDER_SCALE));
     };
     resize();
     window.addEventListener('resize', resize);
 
+    // Pre-render each orb gradient once into a sprite; per frame we only drawImage (very cheap)
     const palette = PARTICLE_COLORS[backdrop] || PARTICLE_COLORS.aurora;
-    const orbs = Array.from({ length: 18 }, (_, i) => ({
+    const sprites = palette.map(color => {
+      const size = 256;
+      const sprite = document.createElement('canvas');
+      sprite.width = size;
+      sprite.height = size;
+      const sctx = sprite.getContext('2d');
+      if (sctx) {
+        const grad = sctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, size, size);
+      }
+      return sprite;
+    });
+
+    const orbs = Array.from({ length: 8 }, (_, i) => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 40 + Math.random() * 110,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      color: palette[i % palette.length],
+      r: (50 + Math.random() * 90) * RENDER_SCALE * 2,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      sprite: sprites[i % sprites.length],
     }));
 
-    const render = () => {
+    const render = (now: number) => {
+      animId = window.requestAnimationFrame(render);
+      if (document.hidden || now - lastFrame < FRAME_MS) return;
+      lastFrame = now;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const orb of orbs) {
         orb.x += orb.vx;
@@ -82,16 +108,8 @@ const AnimatedBackdrop = ({
         if (orb.x > canvas.width + orb.r) orb.x = -orb.r;
         if (orb.y < -orb.r) orb.y = canvas.height + orb.r;
         if (orb.y > canvas.height + orb.r) orb.y = -orb.r;
-
-        const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
-        grad.addColorStop(0, orb.color);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(orb.sprite, orb.x - orb.r, orb.y - orb.r, orb.r * 2, orb.r * 2);
       }
-      animId = window.requestAnimationFrame(render);
     };
 
     animId = window.requestAnimationFrame(render);

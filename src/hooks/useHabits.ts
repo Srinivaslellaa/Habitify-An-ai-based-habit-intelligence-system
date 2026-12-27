@@ -244,32 +244,30 @@ export function useFilteredHabits(filters: {
 /**
  * Hook for habit completion status
  */
-export function useHabitCompletion(habitId: string, date: Date = new Date()) {
-  const { habitLogs } = useHabitStore();
-  const { completeHabit, uncompleteHabit } = useHabitStore();
+export function useHabitCompletion(habitId: string, date?: Date) {
+  const habitLogs = useHabitStore(state => state.habitLogs);
+  const completeHabit = useHabitStore(state => state.completeHabit);
+  const uncompleteHabit = useHabitStore(state => state.uncompleteHabit);
+
+  // Stable key: a new Date() default each render would defeat the memo below
+  const dateStr = (date ?? new Date()).toISOString().split('T')[0];
 
   const isCompleted = useMemo(() => {
-    const dateStr = date.toISOString().split('T')[0];
-    const completed = habitLogs.some(log => {
-      const logDateStr = log.date.toISOString().split('T')[0];
-      const matches = log.habitId === habitId && logDateStr === dateStr && log.completedAt;
-      return matches;
-    });
-    console.log(`[useHabitCompletion] habitId: ${habitId}, date: ${dateStr}, isCompleted: ${completed}`);
-    return completed;
-  }, [habitLogs, habitId, date]);
+    return habitLogs.some(log =>
+      log.habitId === habitId &&
+      Boolean(log.completedAt) &&
+      new Date(log.date).toISOString().split('T')[0] === dateStr
+    );
+  }, [habitLogs, habitId, dateStr]);
 
   const toggleCompletion = useCallback(async () => {
-    console.log(`[toggleCompletion] Starting toggle for habitId: ${habitId}, isCompleted: ${isCompleted}`);
+    const targetDate = date ?? new Date();
     try {
       if (isCompleted) {
-        console.log('[toggleCompletion] Calling uncompleteHabit');
-        await uncompleteHabit(habitId, date);
+        await uncompleteHabit(habitId, targetDate);
       } else {
-        console.log('[toggleCompletion] Calling completeHabit');
-        await completeHabit(habitId, date);
+        await completeHabit(habitId, targetDate);
       }
-      console.log('[toggleCompletion] Toggle completed successfully');
       return { success: true };
     } catch (error) {
       console.error('[toggleCompletion] Error:', error);

@@ -3,9 +3,9 @@
  * Root component that sets up routing and global providers
  */
 
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Toaster } from 'react-hot-toast'
 import { onAuthStateChanged } from 'firebase/auth'
 import { useUserStore, useUIStore, useHabitStore, useTaskStore } from './store'
@@ -20,18 +20,31 @@ import CommandPalette from './components/common/CommandPalette'
 import OrbitLoader from './components/common/OrbitLoader'
 import AuthPage from './pages/Auth'
 import EmailAction from './pages/EmailAction'
-import { Dashboard, Habits, Analytics, Settings, AI, Tasks } from './pages'
+
+// Route-level code splitting: each page loads on demand instead of one 1 MB bundle
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Habits = lazy(() => import('./pages/Habits'))
+const Tasks = lazy(() => import('./pages/Tasks'))
+const Analytics = lazy(() => import('./pages/Analytics'))
+const AI = lazy(() => import('./pages/AI'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 function AnimatedRoutes() {
   const location = useLocation()
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
+    // No exit animation / mode="wait": the next page renders immediately (no blocking delay)
+    <motion.div
+      key={location.pathname}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
+    >
+      <Suspense
+        fallback={
+          <div className="grid min-h-[60vh] place-items-center">
+            <OrbitLoader size="sm" label="" />
+          </div>
+        }
       >
         <Routes location={location}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -43,8 +56,8 @@ function AnimatedRoutes() {
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
-      </motion.div>
-    </AnimatePresence>
+      </Suspense>
+    </motion.div>
   )
 }
 

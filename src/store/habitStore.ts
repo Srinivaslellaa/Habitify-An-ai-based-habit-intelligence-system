@@ -285,30 +285,15 @@ export const useHabitStore = create<HabitState>((set, get) => ({
 
   // Complete a habit for a specific date
   completeHabit: async (habitId: string, date: Date = new Date()) => {
-    set({ isLoading: true, error: null });
     try {
       const dateStr = date.toISOString().split('T')[0];
       const dateObj = new Date(dateStr);
 
-      console.log('=== Complete Habit Started ===');
-      console.log('Habit ID:', habitId);
-      console.log('Date:', dateStr);
-      console.log('Date Object:', dateObj);
-
-      // Check if already completed for this date using manual filtering
-      const allLogs = await db.habitLogs.where('habitId').equals(habitId).toArray();
-      const existingLog = allLogs.find(log => {
-        const logDateStr = log.date.toISOString().split('T')[0];
-        return logDateStr === dateStr;
-      });
-
-      console.log('Existing log:', existingLog);
-
-      if (existingLog) {
-        console.log('Habit already completed for this date');
-        set({ isLoading: false });
-        return; // Already completed
-      }
+      // Skip if this habit is already completed for the date (checked in memory first: instant)
+      const alreadyInState = get().habitLogs.some(
+        log => log.habitId === habitId && new Date(log.date).toISOString().split('T')[0] === dateStr
+      );
+      if (alreadyInState) return;
 
       const newLog: HabitLog = {
         id: generateId(),
@@ -317,71 +302,53 @@ export const useHabitStore = create<HabitState>((set, get) => ({
         completedAt: new Date()
       };
 
-      console.log('Creating new log:', newLog);
+      // Optimistic UI: reflect the change immediately, no waiting on disk or network
+      set(state => ({ habitLogs: [...state.habitLogs, newLog], error: null }));
 
-      await saveUserData('habitLogs', newLog.id, newLog);
-      await db.habitLogs.add(newLog);
-      console.log('Log added to database');
+      try {
+        await db.habitLogs.add(newLog);
+      } catch (dbError) {
+        // Roll back the optimistic update if local persistence fails
+        set(state => ({ habitLogs: state.habitLogs.filter(l => l.id !== newLog.id) }));
+        throw dbError;
+      }
 
-      set(state => ({
-        habitLogs: [...state.habitLogs, newLog],
-        isLoading: false
-      }));
-      console.log('State updated');
-      console.log('=== Complete Habit Ended ===');
+      // Cloud sync runs in the background (never blocks the UI, safe when offline)
+      void saveUserData('habitLogs', newLog.id, newLog).catch(err =>
+        console.warn('Cloud sync for completion deferred:', err)
+      );
     } catch (error) {
-      console.error('Error in completeHabit:', error);
-      set({
-        error: 'Failed to complete habit',
-        isLoading: false
-      });
       console.error('Error completing habit:', error);
+      set({ error: 'Failed to complete habit' });
       throw error;
     }
   },
 
   // Uncomplete a habit for a specific date
   uncompleteHabit: async (habitId: string, date: Date) => {
-    set({ isLoading: true, error: null });
     try {
       const dateStr = date.toISOString().split('T')[0];
-      const dateObj = new Date(dateStr);
+      const log = get().habitLogs.find(
+        l => l.habitId === habitId && new Date(l.date).toISOString().split('T')[0] === dateStr
+      );
+      if (!log) return;
 
-      console.log('=== Uncomplete Habit Started ===');
-      console.log('Habit ID:', habitId);
-      console.log('Date:', dateStr);
+      // Optimistic UI: remove immediately
+      set(state => ({ habitLogs: state.habitLogs.filter(l => l.id !== log.id), error: null }));
 
-      // Find log using manual filtering
-      const allLogs = await db.habitLogs.where('habitId').equals(habitId).toArray();
-      const log = allLogs.find(l => {
-        const logDateStr = l.date.toISOString().split('T')[0];
-        return logDateStr === dateStr;
-      });
-
-      console.log('Found log:', log);
-
-      if (log) {
-        await deleteUserData('habitLogs', log.id);
+      try {
         await db.habitLogs.delete(log.id);
-        console.log('Log deleted from database');
-
-        set(state => ({
-          habitLogs: state.habitLogs.filter(l => l.id !== log.id),
-          isLoading: false
-        }));
-        console.log('State updated');
-      } else {
-        console.log('No log found for this date');
-        set({ isLoading: false });
+      } catch (dbError) {
+        set(state => ({ habitLogs: [...state.habitLogs, log] }));
+        throw dbError;
       }
-      console.log('=== Uncomplete Habit Ended ===');
+
+      void deleteUserData('habitLogs', log.id).catch(err =>
+        console.warn('Cloud sync for un-completion deferred:', err)
+      );
     } catch (error) {
-      console.error('Error in uncompleteHabit:', error);
-      set({
-        error: 'Failed to uncomplete habit',
-        isLoading: false
-      });
       console.error('Error uncompleting habit:', error);
+      set({ error: 'Failed to uncomplete habit' });
       throw error;
     }
   },

@@ -48,7 +48,7 @@ const HabitsPage = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white/80 p-1 backdrop-blur-md dark:border-slate-700 dark:bg-slate-800/80">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white/90 p-1 dark:border-slate-700 dark:bg-slate-800/80">
               <button
                 type="button"
                 onClick={() => setViewMode('list')}

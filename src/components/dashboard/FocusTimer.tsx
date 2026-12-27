@@ -191,7 +191,7 @@ const FocusTimer = () => {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
-      className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-lg shadow-cyan-500/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70"
+      className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-lg shadow-cyan-500/5 dark:border-white/10 dark:bg-slate-900/85"
     >
       <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-cyan-500/10 blur-2xl" />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">

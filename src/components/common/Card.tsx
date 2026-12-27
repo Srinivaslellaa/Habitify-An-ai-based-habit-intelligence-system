@@ -28,11 +28,11 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
     },
     ref
   ) => {
-    const baseStyles = 'rounded-2xl transition-all duration-200 backdrop-blur-xl';
+    const baseStyles = 'rounded-2xl transition-all duration-200';
     
     const variants = {
-      default: 'bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-white/10 shadow-sm',
-      outlined: 'bg-white/75 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10',
+      default: 'bg-white/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-white/10 shadow-sm',
+      outlined: 'bg-white/90 dark:bg-slate-900/85 border border-slate-200 dark:border-white/10',
       elevated: 'bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 shadow-xl',
       flat: 'bg-slate-100/70 dark:bg-slate-900/50'
     };

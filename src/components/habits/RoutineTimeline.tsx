@@ -86,7 +86,7 @@ const RoutineTimeline = () => {
 
   if (activeHabits.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white/70 p-10 text-center backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/60">
+      <div className="rounded-2xl border border-slate-200 bg-white/90 p-10 text-center dark:border-slate-800 dark:bg-slate-900/85">
         <Sparkles className="mx-auto mb-3 h-8 w-8 text-cyan-500" />
         <p className="text-base font-medium text-slate-900 dark:text-white">No active habits yet</p>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -111,14 +111,14 @@ const RoutineTimeline = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: blockIdx * 0.08 }}
             className={clsx(
-              'rounded-2xl border bg-gradient-to-br p-5 backdrop-blur-md',
+              'rounded-2xl border bg-gradient-to-br p-5',
               meta.gradient,
-              'bg-white/70 dark:bg-slate-900/60'
+              'bg-white/90 dark:bg-slate-900/85'
             )}
           >
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/80 shadow-sm dark:bg-slate-800/90">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/90 shadow-sm dark:bg-slate-800/90">
                   <Icon className="h-5 w-5 text-slate-800 dark:text-white" />
                 </div>
                 <div>
@@ -126,7 +126,7 @@ const RoutineTimeline = () => {
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">{meta.time}</p>
                 </div>
               </div>
-              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                 {doneCount}/{list.length}
               </span>
             </div>
@@ -149,7 +149,7 @@ const RoutineTimeline = () => {
                         'flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-all',
                         done
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-                          : 'border-slate-200/80 bg-white/80 hover:border-cyan-400/50 dark:border-slate-700/70 dark:bg-slate-800/70'
+                          : 'border-slate-200/80 bg-white/90 hover:border-cyan-400/50 dark:border-slate-700/70 dark:bg-slate-800/70'
                       )}
                     >
                       <div className="flex items-center gap-3 min-w-0">
