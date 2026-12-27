@@ -130,7 +130,7 @@ function App() {
           <Header onOpenCommandPalette={() => setCommandOpen(true)} />
           <div className="flex w-full min-w-0">
             <Sidebar />
-            <main className="min-w-0 flex-1 pb-24 lg:pb-0">
+            <main className="min-w-0 flex-1 pb-24">
               <AnimatedRoutes />
             </main>
           </div>

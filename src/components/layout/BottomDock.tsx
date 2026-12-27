@@ -1,11 +1,11 @@
 /**
  * BottomDock Component
- * Glassmorphic bottom navigation dock with macOS-style spring magnification
+ * True macOS / iPadOS-style floating Dock with dynamic width/height spring magnification
  */
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { Home, CheckSquare, BarChart3, Brain, Settings, ListTodo } from 'lucide-react';
 import { clsx } from 'clsx';
 
@@ -14,54 +14,81 @@ const DOCK_ITEMS = [
   { label: 'Habits', icon: CheckSquare, path: '/habits' },
   { label: 'Tasks', icon: ListTodo, path: '/tasks' },
   { label: 'Analytics', icon: BarChart3, path: '/analytics' },
-  { label: 'AI', icon: Brain, path: '/ai' },
+  { label: 'AI Coach', icon: Brain, path: '/ai' },
   { label: 'Settings', icon: Settings, path: '/settings' },
 ];
 
-interface DockButtonProps {
+interface DockIconProps {
   item: (typeof DOCK_ITEMS)[number];
   isActive: boolean;
   mouseX: MotionValue<number>;
   onSelect: () => void;
 }
 
-const DockButton = ({ item, isActive, mouseX, onSelect }: DockButtonProps) => {
+const DockIcon = ({ item, isActive, mouseX, onSelect }: DockIconProps) => {
   const ref = useRef<HTMLButtonElement>(null);
+  const [hovered, setHovered] = useState(false);
   const Icon = item.icon;
 
   const distance = useTransform(mouseX, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-    return val - bounds.x - bounds.width / 2;
+    const bounds = ref.current?.getBoundingClientRect() ?? { left: 0, width: 0 };
+    return val - bounds.left - bounds.width / 2;
   });
 
-  const rawScale = useTransform(distance, [-110, 0, 110], [1, 1.38, 1]);
-  const rawY = useTransform(distance, [-110, 0, 110], [0, -8, 0]);
-  const scale = useSpring(rawScale, { mass: 0.1, stiffness: 220, damping: 16 });
-  const y = useSpring(rawY, { mass: 0.1, stiffness: 220, damping: 16 });
+  const sizeSync = useTransform(distance, [-140, 0, 140], [44, 70, 44]);
+  const size = useSpring(sizeSync, { mass: 0.1, stiffness: 180, damping: 14 });
+
+  const iconSync = useTransform(distance, [-140, 0, 140], [20, 32, 20]);
+  const iconSize = useSpring(iconSync, { mass: 0.1, stiffness: 180, damping: 14 });
 
   return (
-    <motion.button
-      ref={ref}
-      type="button"
-      onClick={onSelect}
-      style={{ scale, y }}
-      whileTap={{ scale: 1.25, y: -6 }}
-      transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-      className={clsx(
-        'relative flex flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[10px] font-medium transition-colors sm:px-3 sm:text-[11px]',
-        isActive ? 'text-cyan-600 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400'
-      )}
-    >
-      {isActive && (
+    <div className="relative flex flex-col items-center">
+      <AnimatePresence>
+        {hovered && (
+          <motion.span
+            initial={{ opacity: 0, y: 6, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.9 }}
+            transition={{ duration: 0.14 }}
+            className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg border border-slate-200/80 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-800/95"
+          >
+            {item.label}
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        ref={ref}
+        type="button"
+        aria-label={item.label}
+        onClick={onSelect}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{ width: size, height: size }}
+        whileTap={{ scale: 0.9 }}
+        className={clsx(
+          'relative flex items-center justify-center rounded-2xl border transition-colors',
+          isActive
+            ? 'border-cyan-400/50 bg-gradient-to-br from-cyan-500/25 to-violet-500/25 text-cyan-600 shadow-lg shadow-cyan-500/20 dark:text-cyan-300'
+            : 'border-slate-200/70 bg-white/80 text-slate-600 hover:border-cyan-400/40 hover:text-slate-900 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:text-white'
+        )}
+      >
         <motion.span
-          layoutId="mobile-dock-pill"
-          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-          className="absolute inset-0 rounded-xl bg-cyan-500/15"
-        />
-      )}
-      <Icon className="relative z-10 h-4 w-4" />
-      <span className="relative z-10">{item.label}</span>
-    </motion.button>
+          style={{ width: iconSize, height: iconSize }}
+          className="flex items-center justify-center"
+        >
+          <Icon className="h-full w-full" />
+        </motion.span>
+      </motion.button>
+
+      {/* macOS/iPadOS active indicator dot */}
+      <span
+        className={clsx(
+          'mt-1 h-1 w-1 rounded-full transition-opacity duration-200',
+          isActive ? 'bg-cyan-500 opacity-100' : 'opacity-0'
+        )}
+      />
+    </div>
   );
 };
 
@@ -72,14 +99,14 @@ const BottomDock = () => {
 
   return (
     <nav
-      aria-label="Mobile navigation"
-      onMouseMove={(e) => mouseX.set(e.pageX)}
+      aria-label="Application Dock"
+      onMouseMove={(e) => mouseX.set(e.clientX)}
       onMouseLeave={() => mouseX.set(Infinity)}
-      style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
-      className="fixed bottom-2.5 left-1/2 z-40 flex w-[calc(100vw-1rem)] max-w-md -translate-x-1/2 items-end justify-around overflow-visible rounded-2xl border border-slate-200/80 bg-white/90 px-1.5 pt-1.5 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/90 lg:hidden"
+      style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))' }}
+      className="fixed bottom-3 left-1/2 z-40 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-2 rounded-3xl border border-slate-200/80 bg-white/75 px-3 pt-2.5 shadow-2xl shadow-slate-900/10 backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/75 dark:shadow-black/40 sm:gap-3 sm:px-4"
     >
       {DOCK_ITEMS.map((item) => (
-        <DockButton
+        <DockIcon
           key={item.path}
           item={item}
           isActive={location.pathname === item.path}
